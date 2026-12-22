@@ -124,6 +124,22 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   .lane-label{width:82px;margin-left:-90px}
   .lane-label b{font-size:13px}
 }
+/* 詳細列表（泳道下方，新到舊） */
+.list-sec{margin:40px 0 6px}
+.list-sec h2{font-size:26px;margin:0 0 4px}
+.list-sec .note{color:var(--muted);font-size:14px;margin:4px 0 16px}
+.list-entry{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 12px;scroll-margin-top:76px;transition:box-shadow .3s,border-color .3s}
+.list-entry h3{margin:2px 0 4px;font-size:18px;line-height:1.5}
+.list-entry p{margin:6px 0}
+.list-entry ul{margin:6px 0;padding-left:1.25em}
+.list-entry .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.list-entry .when{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;font-weight:700}
+.tag.lane-tag{color:#fff;margin-bottom:0}
+.tag.kind-tag{margin-bottom:0}
+.locate-btn{margin-left:auto;font:inherit;font-size:13px;padding:3px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);cursor:pointer}
+.locate-btn:hover{border-color:var(--accent)}
+.list-entry.flash{box-shadow:0 0 0 3px var(--accent);border-color:var(--accent)}
+@media(max-width:620px){.list-entry{padding:12px 14px}.locate-btn{margin-left:0}}
 </style>
 </head>
 <body>
@@ -146,6 +162,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <button type="button" data-filter="china" aria-pressed="false">中國 CGM</button>
 <button type="button" data-filter="bionime" aria-pressed="false">華廣專線</button>
 <button type="button" data-filter="other" aria-pressed="false">其他</button>
+<a href="#list-sec">詳細列表</a>
 <a href="#ranking">大廠排名</a>
 <a href="https://github.com/certaindaniel/cgm-news" target="_blank" rel="noopener">GitHub 原始檔</a>
 </nav>
@@ -154,11 +171,16 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <section class="bionime" id="bionime"></section>
 <section class="lanes-sec" id="lanes-sec">
 <h2>新聞分線</h2>
-<p class="note">像 git branch 圖橫過來：每條線是一個廠商／陣營，時間由左（舊）到右（新），節點依日期排序等距排列（非等比例時間，免得早期里程碑擠成一團）；大顆節點是每日新聞。點節點在下方看標題、日期與來源。手機可左右滑動。</p>
+<p class="note">像 git branch 圖橫過來：每條線是一個廠商／陣營，時間由左（舊）到右（新），節點依日期排序等距排列（非等比例時間，免得早期里程碑擠成一團）；大顆節點是每日新聞。點節點會捲到下方詳細列表的對應條目並高亮。手機可左右滑動。</p>
 <p class="status" id="status">載入分線圖中…</p>
 <div class="lane-scroll" id="lane-scroll"></div>
 <div class="lane-legend" id="lane-legend"></div>
 <div class="detail" id="detail"></div>
+</section>
+<section class="list-sec" id="list-sec">
+<h2>詳細列表</h2>
+<p class="note"><span id="list-count">載入中…</span>；依日期新到舊，每條含分線標籤、摘要與來源連結。上方分線篩選會同時篩泳道與列表；點泳道節點會捲到這裡對應條目。</p>
+<div id="detail-list"></div>
 </section>
 <footer>
 <p>資料整理自公開來源，每項附來源連結；原始檔在 <a href="https://github.com/certaindaniel/cgm-news">certaindaniel/cgm-news</a>，每日 CGM 晨間新聞持續更新，新增的 daily 檔案會自動出現在分線圖最右邊。</p>
@@ -415,13 +437,39 @@ async function build(){
   $("#lane-legend").innerHTML=LANES.map(l=>'<span><i style="background:'+l.color+'"></i>'+esc(l.name)+" "+window.__laneCounts[l.id]+" 條</span>").join("")+
     "<span>大顆＝每日新聞，點節點看內容</span>";
   const laneName=id=>(LANES.find(l=>l.id===id)||{}).name||id;
-  function showDetail(n){
+  const laneColor=id=>(LANES.find(l=>l.id===id)||{}).color||"#64748b";
+  /* 詳細列表：新到舊，條目與泳道節點一一對應（同 idx） */
+  const desc=[...nodes].sort((a,b)=>b.key-a.key||b.idx-a.idx);
+  $("#detail-list").innerHTML=desc.map(n=>
+    '<article class="list-entry" id="entry-'+n.idx+'" data-idx="'+n.idx+'" data-lane="'+n.lane+'" style="border-left-color:'+laneColor(n.lane)+'">'+
+    '<div class="meta"><span class="when">'+esc(n.label)+'</span>'+
+    '<span class="tag lane-tag" style="background:'+laneColor(n.lane)+'">'+esc(laneName(n.lane))+"</span>"+
+    '<span class="tag kind-tag">'+esc(n.tag)+"</span>"+
+    '<button type="button" class="locate-btn" data-idx="'+n.idx+'">在分線圖定位 ↑</button></div>'+
+    "<h3>"+esc(n.title)+"</h3>"+n.html+"</article>").join("");
+  window.__listCount=desc.length;
+  $("#list-count").textContent="共 "+desc.length+" 條";
+  function showDetail(n,scrollToEntry){
     document.querySelectorAll(".node-dot").forEach(d=>d.classList.toggle("sel",+d.dataset.idx===n.idx));
     $("#detail").innerHTML='<article class="card"><span class="tag">'+esc(laneName(n.lane))+" 線</span> "+
       '<span class="tag">'+esc(n.tag)+"</span><h3>"+esc(n.title)+'</h3><p class="src">日期：'+esc(n.label)+"</p>"+n.html+"</article>";
+    document.querySelectorAll(".list-entry.flash").forEach(e=>e.classList.remove("flash"));
+    const entry=document.getElementById("entry-"+n.idx);
+    if(entry){
+      entry.classList.add("flash");
+      if(scrollToEntry)entry.scrollIntoView({behavior:"smooth",block:"center"});
+    }
   }
   document.querySelectorAll(".node-dot").forEach(d=>
-    d.addEventListener("click",()=>showDetail(nodes[+d.dataset.idx])));
+    d.addEventListener("click",()=>showDetail(nodes[+d.dataset.idx],true)));
+  document.querySelectorAll(".locate-btn").forEach(b=>
+    b.addEventListener("click",()=>{
+      const n=nodes[+b.dataset.idx];
+      showDetail(n,false);
+      const sc=$("#lane-scroll"),dot=document.querySelector('.node-dot[data-idx="'+n.idx+'"]');
+      $("#lanes-sec").scrollIntoView({behavior:"smooth",block:"start"});
+      if(dot)sc.scrollLeft=Math.max(0,dot.offsetLeft-sc.clientWidth/2);
+    }));
   if(nodes.length)showDetail(nodes[nodes.length-1]);
   /* 捲到最右（最新） */
   const sc=$("#lane-scroll");sc.scrollLeft=sc.scrollWidth;
@@ -435,6 +483,14 @@ document.querySelectorAll("nav.toc button").forEach(btn=>{
     document.querySelectorAll(".lane").forEach(n=>{
       n.classList.toggle("hidden",f!=="all"&&n.dataset.lane!==f);
     });
+    let shown=0;
+    document.querySelectorAll(".list-entry").forEach(n=>{
+      const hide=f!=="all"&&n.dataset.lane!==f;
+      n.classList.toggle("hidden",hide);
+      if(!hide)shown++;
+    });
+    const lc=document.querySelector("#list-count");
+    if(lc&&window.__listCount)lc.textContent=f==="all"?"共 "+window.__listCount+" 條":"顯示 "+shown+" / "+window.__listCount+" 條";
   });
 });
 
