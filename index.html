@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CGM News — 連續血糖監測時間軸</title>
-<meta name="description" content="CGM 連續血糖監測與糖尿病醫療器材新聞時間軸：每日晨間新聞、2026 年重要資訊、影片、2006–2026 二十年里程碑，依日期由新到舊。">
+<meta name="description" content="CGM 連續血糖監測與糖尿病醫療器材新聞時間軸：每日晨間新聞、2026 年重要資訊、影片、2006–2026 二十年里程碑，依廠商分線橫向呈現，時間由左（舊）到右（新）。">
 <!--
   資料流（給每日晨間 cron 與維護者）：
   本頁不寫死內容，開啟時即時讀取同目錄的 README.md、history.md、companies.md（大廠排名與華廣專線），
   並依 README「每日新聞」索引裡的 daily/YYYY-MM-DD.md 連結逐日抓取。
   所以 cron 只要照舊：新增 daily/YYYY-MM-DD.md ＋ 在 README 索引加一行，
-  新的一天就會自動出現在時間軸最上方，不需要改這個檔案。
+  新的一天就會自動出現在分線圖最右邊，不需要改這個檔案。分線靠關鍵字自動歸類（見 LANES），歸不了的進「其他」線。
 -->
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d2733;--muted:#5b6b7a;--accent:#0e7c7b;--accent2:#e8f3f2;--line:#e3ded2;--daily:#b45309;--daily-bg:#fdf3e3;--mile:#0e7c7b;--video:#7c3aed}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.75;font-size:17px}
-.wrap{max-width:820px;margin:0 auto;padding:0 20px 80px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
 header{padding:56px 0 8px;text-align:center}
 .eyebrow{letter-spacing:.35em;font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase}
 h1{font-size:42px;margin:10px 0 6px;letter-spacing:.02em}
@@ -91,6 +91,39 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   .node .card,.node .era-label{grid-column:2;margin-left:10px}
   .era-label{margin-top:2px}
 }
+
+/* 橫向分線泳道（git branch 圖橫置） */
+.lanes-sec{margin:34px 0 6px}
+.lanes-sec h2{font-size:26px;margin:0 0 4px}
+.lanes-sec .note{color:var(--muted);font-size:14px;margin:4px 0 14px}
+.lane-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);-webkit-overflow-scrolling:touch}
+.lane-chart{position:relative;min-width:1560px;padding:34px 26px 18px 136px}
+.year-tick{position:absolute;top:8px;transform:translateX(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.year-line{position:absolute;top:30px;bottom:14px;width:1px;background:#eee7d8}
+.lane{position:relative;border-top:1px dashed var(--line)}
+.lane:first-of-type{border-top:0}
+.lane-label{position:sticky;left:0;z-index:3;width:118px;margin-left:-128px;float:left;padding:10px 8px 0 2px;background:var(--card)}
+.lane-label b{display:block;font-size:15px;line-height:1.35}
+.lane-label span{font-size:12px;color:var(--muted)}
+.lane-track{position:relative}
+.lane-line{position:absolute;left:0;right:0;height:3px;border-radius:99px;opacity:.55}
+.lane.bionime-lane{background:linear-gradient(90deg,#fff7ed,transparent 55%)}
+.lane.bionime-lane .lane-label b{color:#c2410c}
+.node-dot{position:absolute;z-index:2;width:17px;height:17px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.18);cursor:pointer;padding:0;transform:translate(-50%,-50%)}
+.node-dot:hover,.node-dot:focus-visible{transform:translate(-50%,-50%) scale(1.35);outline:none}
+.node-dot.sel{box-shadow:0 0 0 3px var(--ink)}
+.node-dot.daily{width:21px;height:21px}
+.node-lab{position:absolute;z-index:1;transform:translate(-50%,0);font-size:11px;color:var(--muted);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.detail{margin:16px 0 0}
+.detail .card{border-width:1.5px}
+.detail h3{margin:2px 0 6px;font-size:20px;line-height:1.45}
+.lane-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:10px 2px 0}
+.lane-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+@media(max-width:620px){
+  .lane-chart{min-width:1320px;padding-left:96px}
+  .lane-label{width:82px;margin-left:-90px}
+  .lane-label b{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -98,7 +131,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <header>
 <div class="eyebrow">Continuous Glucose Monitoring</div>
 <h1>CGM News</h1>
-<p class="sub">連續血糖監測與糖尿病醫療器材新聞整理<br>每日晨間新聞與二十年里程碑，一條時間軸由新到舊。</p>
+<p class="sub">連續血糖監測與糖尿病醫療器材新聞整理<br>每日晨間新聞與二十年里程碑，依廠商分線：時間由左（舊）到右（新），點節點看內容。</p>
 <div class="stats">
 <div class="stat"><b>3 天 → 15 天</b><span>配戴天數演進</span></div>
 <div class="stat"><b>20% → 8%</b><span>MARD 精度演進</span></div>
@@ -106,21 +139,29 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 </div>
 </header>
 <nav class="toc" aria-label="篩選與連結">
-<button type="button" data-filter="all" aria-pressed="true">全部</button>
-<button type="button" data-filter="daily" aria-pressed="false">每日新聞</button>
-<button type="button" data-filter="mile" aria-pressed="false">里程碑</button>
-<button type="button" data-filter="video" aria-pressed="false">影片</button>
+<button type="button" data-filter="all" aria-pressed="true">全部分線</button>
+<button type="button" data-filter="libre" aria-pressed="false">Libre</button>
+<button type="button" data-filter="dexcom" aria-pressed="false">Dexcom</button>
+<button type="button" data-filter="medtronic" aria-pressed="false">Medtronic</button>
+<button type="button" data-filter="china" aria-pressed="false">中國 CGM</button>
 <button type="button" data-filter="bionime" aria-pressed="false">華廣專線</button>
+<button type="button" data-filter="other" aria-pressed="false">其他</button>
 <a href="#ranking">大廠排名</a>
 <a href="https://github.com/certaindaniel/cgm-news" target="_blank" rel="noopener">GitHub 原始檔</a>
 </nav>
 <div class="intro" id="intro"></div>
 <section class="rank" id="ranking"></section>
 <section class="bionime" id="bionime"></section>
-<p class="status" id="status">載入時間軸中…</p>
-<ol class="timeline" id="timeline"></ol>
+<section class="lanes-sec" id="lanes-sec">
+<h2>新聞分線</h2>
+<p class="note">像 git branch 圖橫過來：每條線是一個廠商／陣營，時間由左（舊）到右（新），節點依日期排序等距排列（非等比例時間，免得早期里程碑擠成一團）；大顆節點是每日新聞。點節點在下方看標題、日期與來源。手機可左右滑動。</p>
+<p class="status" id="status">載入分線圖中…</p>
+<div class="lane-scroll" id="lane-scroll"></div>
+<div class="lane-legend" id="lane-legend"></div>
+<div class="detail" id="detail"></div>
+</section>
 <footer>
-<p>資料整理自公開來源，每項附來源連結；原始檔在 <a href="https://github.com/certaindaniel/cgm-news">certaindaniel/cgm-news</a>，每日 CGM 晨間新聞持續更新，新增的 daily 檔案會自動出現在時間軸最上方。</p>
+<p>資料整理自公開來源，每項附來源連結；原始檔在 <a href="https://github.com/certaindaniel/cgm-news">certaindaniel/cgm-news</a>，每日 CGM 晨間新聞持續更新，新增的 daily 檔案會自動出現在分線圖最右邊。</p>
 </footer>
 </div>
 <script>
@@ -183,7 +224,7 @@ function titleOf(item){
   const l=item.match(/^\[([^\]]+)\]/);
   return l?l[1]:item.slice(0,60);
 }
-const nodes=[]; /* {key,label,kind,tag,title,html} */
+const nodes=[];const bioItems=[]; /* {key,label,kind,tag,title,html} */
 function addNode(n){nodes.push(n);}
 
 async function fetchText(path){
@@ -215,9 +256,10 @@ function renderCompanies(md){
   const bio=secs.find(x=>/華廣專線/.test(x.title));
   if(bio){
     const note=paragraphs(bio.body).join(" ");
+    bioItems.push(...listItems(bio.body));
     $("#bionime").innerHTML="<h2>華廣專線 — Bionime</h2>"+(note?'<p class="note">'+inline(note)+"</p>":"")+
       "<ul>"+listItems(bio.body).map(it=>"<li>"+inline(it)+"</li>").join("")+"</ul>"+
-      '<p class="note">時間軸中提到華廣的條目會標上「華廣」標籤，可用上方「華廣專線」篩選。</p>';
+      '<p class="note">下方分線圖的橘色線就是華廣專線，可用上方「華廣專線」只看這一條。</p>';
   }
 }
 async function build(){
@@ -250,14 +292,19 @@ async function build(){
       continue;
     }
     const secs=sections(d.md);
-    const lead=paragraphs(secs[0].body).join("\n");
-    let html=lead?"<p>"+inline(lead)+"</p>":"";
-    for(const s of secs.slice(1)){
-      html+='<div class="item"><h4>'+inline(s.title)+"</h4>"+mdToHtml(s.body)+"</div>";
+    const items=secs.slice(1).filter(x=>x.title);
+    if(!items.length){
+      addNode({key:y*10000+mo*100+da,label:d.date,kind:"daily",tag:"每日新聞",
+        title:d.date+" CGM 晨間新聞",html:mdToHtml(d.md)});
     }
-    html+='<p class="src">原始檔：<a href="daily/'+d.date+'.md">daily/'+d.date+".md</a></p>";
-    addNode({key:y*10000+mo*100+da,label:d.date,kind:"daily",tag:"每日新聞",
-      title:d.date+" CGM 晨間新聞",html});
+    for(const s of items){
+      const dk=dateKey(s.title,y);
+      const useDaily=dk.label===String(y);
+      addNode({key:useDaily?y*10000+mo*100+da:dk.key,
+        label:useDaily?d.date:dk.label,kind:"daily",tag:"每日新聞 "+d.date,
+        title:s.title.replace(/^\d+[.、]\s*/,""),
+        html:mdToHtml(s.body)+'<p class="src">原始檔：<a href="daily/'+d.date+'.md">daily/'+d.date+".md</a></p>"});
+    }
   }
 
   /* 2026 重要資訊：逐條依日期進時間軸 */
@@ -289,9 +336,6 @@ async function build(){
     const eraYear=(sec.title.match(/(20\d{2})/)||[])[1];
     const items=listItems(sec.body);
     if(!items.length)continue;
-    /* 年代標籤放在該段最新事件之前（key 略大於段內最大值） */
-    const keys=items.map(it=>dateKey(it,+eraYear).key);
-    addNode({key:Math.max(...keys)+0.5,label:sec.title.split("：")[0],kind:"era",tag:"",title:sec.title,html:""});
     for(const item of items){
       const dk=dateKey(item,+eraYear);
       addNode({key:dk.key,label:dk.label,kind:"mile",tag:"里程碑",
@@ -299,18 +343,88 @@ async function build(){
     }
   }
 
-  nodes.sort((a,b)=>b.key-a.key);
-  for(const n of nodes)n.bio=/華廣|Bionime|iFree/i.test(n.title+" "+n.html);
-  const tl=$("#timeline");
-  tl.innerHTML=nodes.map(n=>{
-    if(n.kind==="era"){
-      return '<li class="node era" data-kind="mile"><div class="when"><b>'+esc(n.label)+'</b></div><div class="dot"></div><div><span class="era-label">'+esc(n.title)+"</span></div></li>";
+  for(const item of bioItems){
+    const dk=dateKey(item,2025);
+    addNode({key:dk.key,label:dk.label,kind:"mile",tag:"華廣專線",
+      title:titleOf(item),html:"<p>"+inline(item)+"</p>"});
+  }
+  nodes.sort((a,b)=>a.key-b.key);
+  /* 分線歸類：先看標題關鍵字（多個命中取標題中最早出現的），標題沒有再看內文，都沒有進「其他」 */
+  const LANES=[
+    {id:"libre",name:"Libre（Abbott）",color:"#0e7c7b",re:/Libre|Abbott|亞培|雅培|Lingo/i},
+    {id:"dexcom",name:"Dexcom",color:"#2563eb",re:/Dexcom|Stelo/i},
+    {id:"medtronic",name:"Medtronic",color:"#7c3aed",re:/Medtronic|MiniMed|Guardian|Simplera|Instinct/i},
+    {id:"china",name:"中國 CGM",color:"#b91c1c",re:/硅基|Sibionics|三諾|Sinocare|微泰|MicroTech|魚躍|Yuwell|樂普|Lepu|華為|維感|九諾|AiDEX|iCan|中國|國產|深圳/i},
+    {id:"bionime",name:"華廣（TW）",color:"#ea580c",re:/華廣|Bionime|iFree|瑞特/i},
+    {id:"other",name:"其他",color:"#64748b",re:null}
+  ];
+  const plain=h=>h.replace(/<[^>]+>/g," ");
+  function classify(n){
+    for(const text of [n.title,plain(n.html)]){
+      let best=null,bestAt=1e9;
+      for(const lane of LANES){
+        if(!lane.re)continue;
+        const m=text.match(lane.re);
+        if(m&&m.index<bestAt){bestAt=m.index;best=lane.id;}
+      }
+      if(best)return best;
     }
-    const when=n.label.includes("-")
-      ? "<b>"+esc(n.label.slice(0,4))+"</b><span>"+esc(n.label.slice(5))+"</span>"
-      : "<b>"+esc(n.label)+"</b>";
-    return '<li class="node '+n.kind+(n.bio?' bionime-hit':'')+'" data-kind="'+n.kind+'" data-bio="'+(n.bio?1:0)+'"><div class="when">'+when+'</div><div class="dot"></div><article class="card"><span class="tag">'+esc(n.tag)+"</span><h3>"+esc(n.title)+"</h3>"+n.html+"</article></li>";
-  }).join("");
+    return "other";
+  }
+  nodes.forEach((n,i)=>{n.idx=i;n.lane=classify(n);});
+  window.__laneCounts=Object.fromEntries(LANES.map(l=>[l.id,nodes.filter(n=>n.lane===l.id).length]));
+
+  /* x 位置：依日期排序等距（同日多條依序錯開），左舊右新 */
+  const W=1400,PAD=30,STEP=nodes.length>1?(W-PAD*2)/(nodes.length-1):0;
+  nodes.forEach((n,i)=>{n.x=PAD+i*STEP;});
+  const ROW=34;
+  let chart='<div class="lane-chart" style="width:'+(W+170)+'px">';
+  /* 年份刻度：該年第一個節點位置 */
+  const seenYear=new Set();
+  for(const n of nodes){
+    const y=n.label.slice(0,4);
+    if(!seenYear.has(y)){seenYear.add(y);
+      chart+='<div class="year-line" style="left:'+(136+n.x)+'px"></div><div class="year-tick" style="left:'+(136+n.x)+'px">'+esc(y)+"</div>";}
+  }
+  for(const lane of LANES){
+    const items=nodes.filter(n=>n.lane===lane.id);
+    /* 同線節點太近時往下疊一列，避免重疊 */
+    const levelEnd=[];
+    for(const n of items){
+      let lv=0;
+      while(levelEnd[lv]!==undefined&&n.x-levelEnd[lv]<46)lv++;
+      n.level=lv;levelEnd[lv]=n.x;
+    }
+    const levels=Math.max(1,levelEnd.length),height=levels*ROW+16;
+    chart+='<div class="lane'+(lane.id==="bionime"?" bionime-lane":"")+'" data-lane="'+lane.id+'">'+
+      '<div class="lane-label"><b>'+esc(lane.name)+"</b><span>"+items.length+" 條</span></div>"+
+      '<div class="lane-track" style="height:'+height+'px;width:'+W+'px">';
+    for(let lv=0;lv<levels;lv++)
+      chart+='<div class="lane-line" style="top:'+(14+lv*ROW)+'px;background:'+lane.color+(lane.id==="bionime"?";height:5px;opacity:.85":"")+'"></div>';
+    for(const n of items){
+      const top=15+n.level*ROW;
+      chart+='<button type="button" class="node-dot'+(n.kind==="daily"?" daily":"")+'" data-idx="'+n.idx+'" '+
+        'style="left:'+n.x+'px;top:'+top+'px;background:'+lane.color+'" '+
+        'title="'+esc(n.label+" "+n.title)+'" aria-label="'+esc(n.label+" "+n.title)+'"></button>'+
+        '<span class="node-lab" style="left:'+n.x+'px;top:'+(top+11)+'px">'+esc(n.label.slice(2))+"</span>";
+    }
+    chart+="</div></div>";
+  }
+  chart+="</div>";
+  $("#lane-scroll").innerHTML=chart;
+  $("#lane-legend").innerHTML=LANES.map(l=>'<span><i style="background:'+l.color+'"></i>'+esc(l.name)+" "+window.__laneCounts[l.id]+" 條</span>").join("")+
+    "<span>大顆＝每日新聞，點節點看內容</span>";
+  const laneName=id=>(LANES.find(l=>l.id===id)||{}).name||id;
+  function showDetail(n){
+    document.querySelectorAll(".node-dot").forEach(d=>d.classList.toggle("sel",+d.dataset.idx===n.idx));
+    $("#detail").innerHTML='<article class="card"><span class="tag">'+esc(laneName(n.lane))+" 線</span> "+
+      '<span class="tag">'+esc(n.tag)+"</span><h3>"+esc(n.title)+'</h3><p class="src">日期：'+esc(n.label)+"</p>"+n.html+"</article>";
+  }
+  document.querySelectorAll(".node-dot").forEach(d=>
+    d.addEventListener("click",()=>showDetail(nodes[+d.dataset.idx])));
+  if(nodes.length)showDetail(nodes[nodes.length-1]);
+  /* 捲到最右（最新） */
+  const sc=$("#lane-scroll");sc.scrollLeft=sc.scrollWidth;
   $("#status").remove();
 }
 
@@ -318,14 +432,14 @@ document.querySelectorAll("nav.toc button").forEach(btn=>{
   btn.addEventListener("click",()=>{
     document.querySelectorAll("nav.toc button").forEach(b=>b.setAttribute("aria-pressed",b===btn?"true":"false"));
     const f=btn.dataset.filter;
-    document.querySelectorAll("#timeline .node").forEach(n=>{
-      n.classList.toggle("hidden",f==="bionime"?n.dataset.bio!=="1":(f!=="all"&&n.dataset.kind!==f));
+    document.querySelectorAll(".lane").forEach(n=>{
+      n.classList.toggle("hidden",f!=="all"&&n.dataset.lane!==f);
     });
   });
 });
 
 build().catch(err=>{
-  $("#status").innerHTML='時間軸載入失敗（'+esc(String(err.message||err))+'）。請直接看 <a href="README.md">README</a> 與 <a href="history.md">history.md</a>，或到 <a href="https://github.com/certaindaniel/cgm-news">GitHub 原始檔</a>。';
+  $("#status").innerHTML='分線圖載入失敗（'+esc(String(err.message||err))+'）。請直接看 <a href="README.md">README</a> 與 <a href="history.md">history.md</a>，或到 <a href="https://github.com/certaindaniel/cgm-news">GitHub 原始檔</a>。';
 });
 </script>
 </body>
