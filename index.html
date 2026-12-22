@@ -7,7 +7,7 @@
 <meta name="description" content="CGM 連續血糖監測與糖尿病醫療器材新聞時間軸：每日晨間新聞、2026 年重要資訊、影片、2006–2026 二十年里程碑，依日期由新到舊。">
 <!--
   資料流（給每日晨間 cron 與維護者）：
-  本頁不寫死內容，開啟時即時讀取同目錄的 README.md、history.md，
+  本頁不寫死內容，開啟時即時讀取同目錄的 README.md、history.md、companies.md（大廠排名與華廣專線），
   並依 README「每日新聞」索引裡的 daily/YYYY-MM-DD.md 連結逐日抓取。
   所以 cron 只要照舊：新增 daily/YYYY-MM-DD.md ＋ 在 README 索引加一行，
   新的一天就會自動出現在時間軸最上方，不需要改這個檔案。
@@ -60,6 +60,24 @@ a:hover{border-bottom-style:solid}
 .card .item h4{margin:2px 0 4px;font-size:17px;line-height:1.5}
 .src{font-size:14px;color:var(--muted)}
 .era-label{display:inline-block;background:var(--accent);color:#fff;font-weight:700;font-size:15px;padding:4px 16px;border-radius:999px;margin-top:10px}
+.rank,.bionime{margin:34px 0 6px}
+.rank h2,.bionime h2{font-size:26px;margin:0 0 4px}
+.rank .note,.bionime .note{color:var(--muted);font-size:14px;margin:4px 0 16px}
+.rank-row{display:grid;grid-template-columns:34px 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 10px}
+.rank-row .no{font-size:20px;font-weight:800;color:var(--accent);text-align:center;padding-top:2px}
+.rank-row .name{font-weight:700}
+.rank-row .amt{color:var(--daily);font-weight:700;margin-left:8px}
+.rank-row .bar{height:8px;background:var(--accent2);border-radius:99px;margin:8px 0 6px;overflow:hidden}
+.rank-row .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#39a7a5);border-radius:99px}
+.rank-row .meta{font-size:14px;color:var(--muted)}
+.bionime{border:2px solid #c2410c;border-radius:18px;padding:20px 22px;background:linear-gradient(180deg,#fff7ed,#fff)}
+.bionime h2{color:#c2410c}
+.bionime ul{position:relative;margin:10px 0 0;padding:0 0 0 26px;list-style:none}
+.bionime ul::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:#fdba74}
+.bionime li{position:relative;margin:0 0 14px}
+.bionime li::before{content:"";position:absolute;left:-25px;top:9px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #c2410c}
+.node.bionime-hit .card{border-color:#fdba74}
+.tag.bio{background:#ffedd5;color:#c2410c;margin-left:6px}
 footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
 .hidden{display:none!important}
 @media(max-width:620px){
@@ -92,9 +110,13 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <button type="button" data-filter="daily" aria-pressed="false">每日新聞</button>
 <button type="button" data-filter="mile" aria-pressed="false">里程碑</button>
 <button type="button" data-filter="video" aria-pressed="false">影片</button>
+<button type="button" data-filter="bionime" aria-pressed="false">華廣專線</button>
+<a href="#ranking">大廠排名</a>
 <a href="https://github.com/certaindaniel/cgm-news" target="_blank" rel="noopener">GitHub 原始檔</a>
 </nav>
 <div class="intro" id="intro"></div>
+<section class="rank" id="ranking"></section>
+<section class="bionime" id="bionime"></section>
 <p class="status" id="status">載入時間軸中…</p>
 <ol class="timeline" id="timeline"></ol>
 <footer>
@@ -170,8 +192,37 @@ async function fetchText(path){
   return r.text();
 }
 
+const RANK_USD=[76,46.62,15.53,7.86,6.6,4.8,1.8,0.63,0.59,0.4,0.353,0,0,0];
+function renderCompanies(md){
+  if(!md)return;
+  const secs=sections(md);
+  const intro=paragraphs(secs[0].body).join(" ");
+  const rank=secs.find(x=>/大廠銷量排名/.test(x.title));
+  if(rank){
+    const items=listItems(rank.body);
+    const note=paragraphs(rank.body).join(" ");
+    $("#ranking").innerHTML="<h2>大廠銷量排名</h2><p class=\"note\">"+inline(intro)+"</p>"+
+      items.map((it,i)=>{
+        const parts=it.split("|").map(x=>x.trim());
+        const name=(parts[0]||"").replace(/\*\*/g,"");
+        const amt=parts[1]||"",meta=parts.slice(2).join("｜");
+        const w=RANK_USD[i]?Math.max(2,Math.round(Math.sqrt(RANK_USD[i]/76)*100)):0;
+        return '<div class="rank-row"><div class="no">'+(i+1)+'</div><div><span class="name">'+esc(name)+'</span><span class="amt">'+esc(amt)+'</span>'+
+          (w?'<div class="bar"><i style="width:'+w+'%"></i></div>':"")+
+          '<div class="meta">'+inline(meta)+"</div></div></div>";
+      }).join("")+(note?'<p class="note">'+inline(note)+"</p>":"");
+  }
+  const bio=secs.find(x=>/華廣專線/.test(x.title));
+  if(bio){
+    const note=paragraphs(bio.body).join(" ");
+    $("#bionime").innerHTML="<h2>華廣專線 — Bionime</h2>"+(note?'<p class="note">'+inline(note)+"</p>":"")+
+      "<ul>"+listItems(bio.body).map(it=>"<li>"+inline(it)+"</li>").join("")+"</ul>"+
+      '<p class="note">時間軸中提到華廣的條目會標上「華廣」標籤，可用上方「華廣專線」篩選。</p>';
+  }
+}
 async function build(){
-  const [readme,history]=await Promise.all([fetchText("README.md"),fetchText("history.md")]);
+  const [readme,history,companies]=await Promise.all([fetchText("README.md"),fetchText("history.md"),fetchText("companies.md").catch(()=>"")]);
+  renderCompanies(companies);
   const rSecs=sections(readme),hSecs=sections(history);
 
   /* 開頭導言：README 第一段 + history 導言 + 趨勢總結 */
@@ -249,6 +300,7 @@ async function build(){
   }
 
   nodes.sort((a,b)=>b.key-a.key);
+  for(const n of nodes)n.bio=/華廣|Bionime|iFree/i.test(n.title+" "+n.html);
   const tl=$("#timeline");
   tl.innerHTML=nodes.map(n=>{
     if(n.kind==="era"){
@@ -257,7 +309,7 @@ async function build(){
     const when=n.label.includes("-")
       ? "<b>"+esc(n.label.slice(0,4))+"</b><span>"+esc(n.label.slice(5))+"</span>"
       : "<b>"+esc(n.label)+"</b>";
-    return '<li class="node '+n.kind+'" data-kind="'+n.kind+'"><div class="when">'+when+'</div><div class="dot"></div><article class="card"><span class="tag">'+esc(n.tag)+"</span><h3>"+esc(n.title)+"</h3>"+n.html+"</article></li>";
+    return '<li class="node '+n.kind+(n.bio?' bionime-hit':'')+'" data-kind="'+n.kind+'" data-bio="'+(n.bio?1:0)+'"><div class="when">'+when+'</div><div class="dot"></div><article class="card"><span class="tag">'+esc(n.tag)+"</span><h3>"+esc(n.title)+"</h3>"+n.html+"</article></li>";
   }).join("");
   $("#status").remove();
 }
@@ -267,7 +319,7 @@ document.querySelectorAll("nav.toc button").forEach(btn=>{
     document.querySelectorAll("nav.toc button").forEach(b=>b.setAttribute("aria-pressed",b===btn?"true":"false"));
     const f=btn.dataset.filter;
     document.querySelectorAll("#timeline .node").forEach(n=>{
-      n.classList.toggle("hidden",f!=="all"&&n.dataset.kind!==f);
+      n.classList.toggle("hidden",f==="bionime"?n.dataset.bio!=="1":(f!=="all"&&n.dataset.kind!==f));
     });
   });
 });
