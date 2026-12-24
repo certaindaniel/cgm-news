@@ -230,10 +230,12 @@ function listItems(body){
 function paragraphs(body){
   return body.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!/^[-*]\s/.test(l));
 }
-/* 從條目文字抓日期排序鍵：YYYY-MM-DD > YYYY-MM > YYYY */
+/* 從條目文字抓日期排序鍵：同一則新聞有多個日期時以最早的來源日期為準 */
 function dateKey(text,fallbackYear){
-  let m=text.match(/(20\d{2})-(\d{2})-(\d{2})/);
-  if(m)return{key:+m[1]*10000+ +m[2]*100+ +m[3],label:m[1]+"-"+m[2]+"-"+m[3]};
+  const all=[...text.matchAll(/(20\d{2})-(\d{2})-(\d{2})/g)];
+  if(all.length){const m=all.reduce((a,b)=>(a[1]+a[2]+a[3])<=(b[1]+b[2]+b[3])?a:b);
+    return{key:+m[1]*10000+ +m[2]*100+ +m[3],label:m[1]+"-"+m[2]+"-"+m[3]};}
+  let m;
   m=text.match(/(20\d{2})-(\d{2})(?![-\d])/);
   if(m)return{key:+m[1]*10000+ +m[2]*100,label:m[1]+"-"+m[2]};
   m=text.match(/\b(20\d{2})\b/);
@@ -323,7 +325,7 @@ async function build(){
       const dk=dateKey(s.title,y);
       const useDaily=dk.label===String(y);
       addNode({key:useDaily?y*10000+mo*100+da:dk.key,
-        label:useDaily?d.date:dk.label,kind:"daily",tag:"每日新聞 "+d.date,
+        label:useDaily?d.date:dk.label,kind:"daily",tag:"每日新聞（整理 "+d.date+"，日期為來源日期）",
         title:s.title.replace(/^\d+[.、]\s*/,""),
         html:mdToHtml(s.body)+'<p class="src">原始檔：<a href="daily/'+d.date+'.md">daily/'+d.date+".md</a></p>"});
     }
