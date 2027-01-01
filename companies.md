@@ -13,7 +13,7 @@
 - **魚躍 Yuwell** | 人民幣 12.81 億（約 US$1.8 億） | 2025 血糖管理及 POCT 板塊（含 BGM，CGM 單獨金額未揭露、未確認）；公司總營收人民幣 79.55 億 | [魚躍 2025 年報研報彙整](http://pdf.dfcfw.com/pdf/H3_AP202604261821586284_1.pdf?1777214419000.pdf)
 - **微泰 MicroTech** | 人民幣 4.52 億（約 US$0.63 億） | 2025 CGMS 營收（單獨揭露，占總營收 68.3%，+150.2%）；公司總營收人民幣 6.61 億 | [微泰 2025 年度業績公告](https://stockn.xueqiu.com/02235/20260330251434.pdf)、[2025 年報](https://www.hkexnews.hk/listedco/listconews/sehk/2026/0430/2026043001995_c.pdf)
 - **華廣 Bionime** | 新台幣 18.39 億（約 US$0.59 億） | 2025 公司總營收（試片約 61%、血糖機約 12%；CGM 未單獨揭露、未確認）——獨立專線見下方 | [證交所個股資訊 4737](https://www.twse.com.tw/pdf/ch/4737_ch.pdf)、[華廣 2025 營收](https://www.bionime.com/download/7092/?tmstv=1762833318)
-- **硅基 Sibionics** | 海外近 US$0.4 億（總營收未確認） | 2025 海外營收口徑，未上市無公開財報；全球用戶超 300 萬、覆蓋超 100 國，國內營收未揭露 | [硅基海外營收報導](http://ilonghua.sznews.com/content/2025-09/03/content_31681535.htm)
+- **硅基 Sibionics** | 海外近 US$0.4 億（總營收未確認） | 2025 海外營收口徑，未上市無公開財報；全球用戶超 300 萬、覆蓋超 100 國，中國市場營收未揭露 | [硅基海外營收報導](http://ilonghua.sznews.com/content/2025-09/03/content_31681535.htm)
 - **Senseonics（Eversense）** | US$0.353 億 | 2025 公司總營收（植入式 CGM 為核心） | [Senseonics 2025 全年業績](https://www.sec.gov/Archives/edgar/data/0001616543/000110465926022293/sens-20260302xex99.htm)
 - **Roche（Accu-Chek，試紙線）** | CGM 未確認 | 2025 未單獨揭露 Diabetes Care／CGM；最接近的 Near Patient Care 分部瑞郎 19.83 億含其他分散式診斷，不可視為 CGM | [Roche 2025 全年業績](https://www.roche.com/investors/updates/inv-update-2026-01-29)
 - **樂普 Lepu** | CGM 未確認 | 2025 公司總營收人民幣 64.83 億（心血管為主）；指環式無創血糖儀 2026-06 獲批、植入式 CGM 註冊中，年報無 CGM 拆分 | [樂普 2025 年報摘要](http://static.cninfo.com.cn/finalpage/2026-04-23/1225154964.PDF)
